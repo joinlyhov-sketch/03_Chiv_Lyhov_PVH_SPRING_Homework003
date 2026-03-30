@@ -3,6 +3,7 @@ package org.example.spring_homework003.controller;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
+import org.example.spring_homework003.exception.NotFoundException;
 import org.example.spring_homework003.model.entity.Event;
 import org.example.spring_homework003.model.request.EventRequest;
 import org.example.spring_homework003.model.response.ApiResponse;
@@ -93,15 +94,18 @@ public class EventController {
 
         boolean deleted = eventService.deleteEvent(id);
 
+        if(!deleted){
+            throw new NotFoundException("Event Id not Found");
+        }
         ApiResponse<Boolean> response = ApiResponse.<Boolean>builder()
                 .isSuccess(deleted)
-                .status(deleted ? HttpStatus.OK.value() : HttpStatus.NOT_FOUND.value())
-                .message(deleted ? "Deleted event successfully" : "Event not found")
+                .status(HttpStatus.OK.value())
+                .message("Deleted event successfully")
                 .payload(deleted)
                 .build();
 
         return ResponseEntity.status(
-                deleted ? HttpStatus.OK : HttpStatus.NOT_FOUND
+               HttpStatus.OK
         ).body(response);
     }
 }
